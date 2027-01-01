@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Buon Anno 2027 - A Pesca di Auguri</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --gold: #f5c542;
+      --gold-soft: #fde68a;
+      --glass-bg: rgba(15, 28, 34, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0d1b20;
+      font-family: 'Inter', sans-serif;
+      color: #f8fafc;
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Glassmorphism panels */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .wood-panel {
+      background: linear-gradient(145deg, rgba(46, 31, 21, 0.88), rgba(28, 19, 13, 0.92));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(217, 179, 118, 0.28);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 232, 189, 0.14);
+    }
+
+    /* Canvas a tutto schermo */
+    #riverCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Animazioni */
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(245, 197, 66, 0.45); transform: scale(1); }
+      50% { box-shadow: 0 0 32px rgba(245, 197, 66, 0.85); transform: scale(1.03); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.86) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes shakeAlert {
+      0%, 100% { transform: translate(-50%, 0) rotate(0deg); }
+      20% { transform: translate(-52%, -3px) rotate(-2deg); }
+      40% { transform: translate(-48%, 2px) rotate(2deg); }
+      60% { transform: translate(-51%, -2px) rotate(-1deg); }
+      80% { transform: translate(-49%, 1px) rotate(1deg); }
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f5c542 0%, #d99b26 100%);
+      color: #1c1308;
+      font-weight: 700;
+      border: 1px solid rgba(255, 243, 199, 0.65);
+      box-shadow: 0 6px 20px rgba(245, 197, 66, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      transition: all 0.2s ease;
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(245, 197, 66, 0.5);
+    }
+
+    .btn-gold:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-bite {
+      animation: shakeAlert 0.4s ease-in-out infinite;
+    }
+
+    .animate-float {
+      animation: floatSlow 3.6s ease-in-out infinite;
+    }
+
+    .pill-active {
+      background: linear-gradient(135deg, rgba(245, 197, 66, 0.26), rgba(217, 155, 38, 0.22)) !important;
+      border-color: rgba(245, 197, 66, 0.85) !important;
+      color: #fef3c7 !important;
+      box-shadow: 0 0 14px rgba(245, 197, 66, 0.28);
+    }
+
+    /* Mulinello circolare */
+    .reel-container {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 32% 32%, #4a4f57, #1c2026 70%, #0f1216 100%);
+      border: 4px solid #c9a24b;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), inset 0 2px 10px rgba(255, 255, 255, 0.16);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .reel-container:active {
+      cursor: grabbing;
+    }
+
+    .reel-spool {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      position: relative;
+      transition: transform 0.03s linear;
+    }
+
+    .reel-handle {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, #fde68a, #b45309);
+      border: 2px solid #fff7ed;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(245, 197, 66, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Canvas del fiume animato -->
+  <canvas id="riverCanvas"></canvas>
+  <!-- Canvas per coriandoli / fuochi d'artificio dorati -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- SCHERMATA INIZIALE (Overlay atmosferico) -->
+  <div id="introOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-b from-slate-950/65 via-slate-900/45 to-slate-950/75 backdrop-blur-[2px] transition-opacity duration-500">
+    <div class="glass-panel max-w-lg w-full rounded-3xl p-7 sm:p-9 text-center animate-pop-in border-amber-200/25">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-300/35 text-amber-200 text-xs font-semibold tracking-wider uppercase mb-5">
+        <span>✨ Edizione Speciale</span>
+        <span>•</span>
+        <span>2027</span>
+      </div>
+
+      <h1 class="font-display text-3xl sm:text-5xl font-bold text-amber-100 leading-tight mb-3 drop-shadow">
+        Buon Anno 2027<br />
+        <span class="italic text-amber-300 text-2xl sm:text-4xl">A Pesca di Auguri</span>
+      </h1>
+
+      <p class="text-slate-200/90 text-sm sm:text-base leading-relaxed mb-7">
+        Prepara la coda di topo e lancia verso il nuovo anno! Scegli la postazione lungo il torrente, lega la tua mosca preferita e scopri quale trota ti porta gli auguri di Buon Anno.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="startBtn" class="btn-gold w-full sm:w-auto px-8 py-3.5 rounded-2xl text-base tracking-wide cursor-pointer">
+          🎣 Inizia a Pescare
+        </button>
+      </div>
+
+      <div class="mt-6 flex items-center justify-center gap-4 text-[11px] text-slate-300/80">
+        <span>🏔️ 4 Postazioni</span>
+        <span>🪰 4 Mosche</span>
+        <span>🐟 6 Specie da Scoprire</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERFACCIA DI GIOCO (HUD) -->
+  <div id="gameHud" class="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-3 sm:p-4 opacity-0 transition-opacity duration-500">
+
+    <!-- Barra Superiore -->
+    <div class="flex items-start justify-between gap-2 w-full">
+      <!-- Selettore Postazioni -->
+      <div class="pointer-events-auto glass-panel rounded-2xl p-2 flex flex-col gap-1.5 max-w-[68vw] sm:max-w-none">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300/90">Postazione</span>
+          <span id="spotDescMini" class="hidden md:inline text-[10px] text-slate-300/80 ml-3">Acqua bassa e veloce</span>
+        </div>
+        <div id="spotSelector" class="flex flex-wrap sm:flex-nowrap gap-1.5">
+          <!-- Generato via JS -->
+        </div>
+      </div>
+
+      <!-- Pulsanti Destra: Carnet & Audio -->
+      <div class="pointer-events-auto flex items-center gap-2">
+        <button id="journalBtn" class="glass-panel hover:bg-slate-800/80 transition px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold flex items-center gap-2 text-amber-100 border-amber-300/25 cursor-pointer">
+          <span>📖</span>
+          <span class="hidden sm:inline">Carnet di Pesca</span>
+          <span id="journalCount" class="px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[11px] font-bold">0/6</span>
+        </button>
+
+        <button id="audioToggleBtn" title="Attiva/Disattiva audio" class="glass-panel hover:bg-slate-800/80 transition w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-lg cursor-pointer">
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <!-- Banner Centrale di Stato / Alert Abboccata -->
+    <div class="flex flex-col items-center justify-center gap-2 my-auto pointer-events-none">
+      <div id="biteAlert" class="hidden pointer-events-auto animate-bite px-6 py-2.5 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-extrabold text-lg sm:text-xl tracking-wider shadow-2xl border-2 border-white">
+        💦 ABBOCCATA!
+      </div>
+
+      <div id="statusToast" class="glass-panel px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-amber-100/95 border-amber-200/20 text-center max-w-md shadow-lg">
+        Scegli una mosca e prepara il lancio!
+      </div>
+    </div>
+
+    <!-- Barra Inferiore: Cassetta Mosche + Controlli Azione -->
+    <div class="flex flex-col lg:flex-row items-center lg:items-end justify-between gap-3 w-full">
+
+      <!-- Cassetta delle Mosche (Stile legno) -->
+      <div class="pointer-events-auto wood-panel rounded-2xl p-2 sm:p-2.5 w-full lg:w-auto order-2 lg:order-1">
+        <div class="flex items-center justify-between px-1 mb-1.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-200/90">Cassetta Mosche</span>
+          <span id="flyInfoMini" class="text-[10px] text-amber-100/75 truncate ml-2">Adams (Secca)</span>
+        </div>
+        <div id="flySelector" class="grid grid-cols-4 gap-1.5 sm:gap-2">
+          <!-- Generato via JS -->
+        </div>
+      </div>
+
+      <!-- Pannello Azioni Dinamico (Lancio / Combattimento) -->
+      <div class="pointer-events-auto flex flex-col items-center gap-2 w-full sm:w-auto order-1 lg:order-2">
+
+        <!-- Controlli FASE 1: Falso Lancio & Caricamento -->
+        <div id="castControls" class="glass-panel rounded-2xl p-3 flex flex-col items-center gap-2.5 w-full sm:w-80">
+          <div class="flex items-center justify-between w-full text-[11px] font-semibold">
+            <span class="text-slate-200">Ritmo del Lancio</span>
+            <span id="castQualityLabel" class="text-amber-300">Tieni premuto o clicca</span>
+          </div>
+
+          <!-- Barra oscillatoria del lancio -->
+          <div class="relative w-full h-5 rounded-full bg-slate-900/90 border border-slate-600/70 overflow-hidden shadow-inner">
+            <!-- Zona ottimale verde -->
+            <div class="absolute top-0 bottom-0 left-[62%] w-[24%] bg-emerald-500/45 border-x border-emerald-300/70"></div>
+            <div class="absolute top-0 bottom-0 left-[70%] w-[8%] bg-emerald-400/70"></div>
+            <!-- Indicatore mobile -->
+            <div id="castNeedle" class="absolute top-0 bottom-0 w-2 bg-amber-300 rounded-full shadow-[0_0_10px_#fde68a]" style="left: 10%;"></div>
+          </div>
+
+          <button id="castBtn" class="btn-gold w-full py-2.5 rounded-xl text-sm font-bold cursor-pointer">
+            🎯 Esegui Falso Lancio
+          </button>
+        </div>
+
+        <!-- Controlli FASE 3: Combattimento & Mulinello -->
+        <div id="fightControls" class="hidden glass-panel rounded-3xl p-3.5 flex flex-col sm:flex-row items-center gap-4 border-amber-300/35">
+          <!-- Barra Tensione & Distanza -->
+          <div class="flex flex-col gap-2 w-56">
+            <div>
+              <div class="flex justify-between text-[11px] font-semibold mb-1">
+                <span class="text-slate-200">Tensione Lenza</span>
+                <span id="tensionText" class="text-emerald-300">Ottimale</span>
+              </div>
+              <div class="relative w-full h-4 rounded-full bg-slate-900/90 border border-slate-600 overflow-hidden">
+                <!-- Zone colore -->
+                <div class="absolute inset-y-0 left-0 w-[20%] bg-sky-500/35"></div>
+                <div class="absolute inset-y-0 left-[20%] w-[52%] bg-emerald-500/35"></div>
+                <div class="absolute inset-y-0 left-[72%] w-[28%] bg-rose-500/45"></div>
+                <!-- Barra attuale -->
+                <div id="tensionFill" class="absolute inset-y-0 left-0 w-[40%] bg-gradient-to-r from-emerald-400 to-amber-300 rounded-full transition-all duration-75"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] font-semibold mb-1">
+                <span class="text-slate-200">Distanza dal Guadino</span>
+                <span id="distanceText" class="text-amber-300">12.0 m</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-900/90 border border-slate-700 overflow-hidden">
+                <div id="distanceFill" class="h-full bg-gradient-to-r from-amber-400 to-yellow-200 rounded-full" style="width: 100%;"></div>
+              </div>
+            </div>
+
+            <button id="reelTapBtn" class="btn-gold py-2 rounded-xl text-xs font-bold cursor-pointer">
+              🔄 Recupera (Spazio / Click)
+            </button>
+          </div>
+
+          <!-- Mulinello Circolare Interattivo -->
+          <div class="flex flex-col items-center gap-1">
+            <div id="reelWheel" class="reel-container" title="Ruota il mulinello o clicca velocemente!">
+              <div id="reelSpool" class="reel-spool">
+                <!-- Fori estetici del mulinello -->
+                <div class="absolute inset-5 rounded-full border-2 border-dashed border-amber-200/30"></div>
+                <div class="reel-handle"></div>
+              </div>
+              <div class="absolute inset-0 m-auto w-9 h-9 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 border-2 border-amber-100 shadow-inner flex items-center justify-center text-[10px] font-bold text-slate-900">
+                ↻
+              </div>
+            </div>
+            <span class="text-[10px] text-amber-200/80 font-medium">Ruota o tieni premuto</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE CELEBRATIVO CATTURA -->
+  <div id="catchModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="glass-panel max-w-md w-full rounded-3xl p-6 text-center animate-pop-in border-amber-300/40 relative overflow-hidden">
+      <div class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-bold uppercase tracking-wider mb-2">
+        🎉 Magnifica Cattura!
+      </div>
+
+      <h2 id="catchFishName" class="font-display text-3xl font-bold text-amber-100 mb-1">Trota Fario</h2>
+      <p id="catchFishLatin" class="text-xs italic text-slate-300/80 mb-4">Salmo trutta</p>
+
+      <!-- Canvas illustrazione pesce in primo piano -->
+      <div class="relative mx-auto w-full max-w-[320px] h-[135px] rounded-2xl bg-gradient-to-b from-cyan-950/60 to-slate-950/75 border border-white/10 flex items-center justify-center mb-4 shadow-inner">
+        <canvas id="fishPreviewCanvas" width="320" height="135"></canvas>
+      </div>
+
+      <!-- Statistiche -->
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        <div class="bg-slate-900/60 rounded-xl p-2 border border-white/10">
+          <div class="text-[10px] text-slate-400 uppercase">Peso</div>
+          <div id="catchWeight" class="text-sm font-bold text-amber-200">1.4 kg</div>
+        </div>
+        <div class="bg-slate-900/60 rounded-xl p-2 border border-white/10">
+          <div class="text-[10px] text-slate-400 uppercase">Lunghezza</div>
+          <div id="catchLength" class="text-sm font-bold text-amber-200">42 cm</div>
+        </div>
+        <div class="bg-slate-900/60 rounded-xl p-2 border border-white/10">
+          <div class="text-[10px] text-slate-400 uppercase">Mosca</div>
+          <div id="catchFly" class="text-xs font-bold text-emerald-300 truncate">Adams</div>
+        </div>
+      </div>
+
+      <!-- Messaggio di Auguri -->
+      <div class="rounded-2xl bg-gradient-to-br from-amber-500/15 to-amber-300/5 border border-amber-300/30 p-4 mb-5">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-1">🥂 Auguri di Buon Anno 2027</div>
+        <p id="catchGreeting" class="text-sm text-amber-50 leading-relaxed italic"></p>
+      </div>
+
+      <div class="flex gap-2">
+        <button id="openJournalFromCatchBtn" class="glass-panel hover:bg-slate-800/80 transition flex-1 py-3 rounded-xl text-sm font-semibold text-amber-100 cursor-pointer">
+          📖 Carnet
+        </button>
+        <button id="continueFishingBtn" class="btn-gold flex-[1.5] py-3 rounded-xl text-sm font-bold cursor-pointer">
+          🎣 Continua a Pescare
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE CARNET DI PESCA -->
+  <div id="journalModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="glass-panel max-w-2xl w-full max-h-[88vh] rounded-3xl p-5 sm:p-6 flex flex-col animate-pop-in border-amber-300/30">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-amber-100">Carnet di Pesca 2027</h2>
+          <p class="text-xs text-slate-300/80">Colleziona tutte e 6 le specie del torrente per completare gli auguri!</p>
+        </div>
+        <button id="closeJournalBtn" class="w-9 h-9 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-lg cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div id="journalGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto pr-1">
+        <!-- Generato via JS -->
+      </div>
+
+      <div id="journalCompleteBanner" class="hidden mt-4 p-3 rounded-2xl bg-gradient-to-r from-amber-500/20 via-yellow-400/20 to-amber-500/20 border border-amber-300/50 text-center text-sm text-amber-100 font-semibold">
+        🏆 Complimenti Maestro di Pesca! Hai catturato tutte le specie e sbloccato tutti gli auguri di Buon Anno 2027!
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       DATI DI GIOCO: POSTAZIONI, MOSCHE, PESCI E AUGURI 2027
+       ========================================================================= */
+
+    const SPOTS = [
+      {
+        id: 'raschiata',
+        name: 'La Raschiata',
+        short: 'Acqua bassa e veloce',
+        speed: 1.55,
+        waterTint: ['#1c5d6e', '#2c7e8f', '#184b59'],
+        bankColor: '#2f4530',
+        pebbleDensity: 1.2,
+        rocks: [
+          { rx: 0.28, ry: 0.42, r: 28 },
+          { rx: 0.65, ry: 0.30, r: 22 },
+          { rx: 0.52, ry: 0.68, r: 20 }
+        ],
+        preferredFlies: ['adams', 'mayfly'],
+        fishWeights: { fario: 35, iridea: 25, temolo: 25, cavedano: 15, salmerino: 10, marmorata: 8 }
+      },
+      {
+        id: 'buca',
+        name: 'La Buca Profonda',
+        short: 'Acqua scura e lenta',
+        speed: 0.72,
+        waterTint: ['#0e3342', '#174c5f', '#0a2633'],
+        bankColor: '#26382b',
+        pebbleDensity: 0.7,
+        rocks: [
+          { rx: 0.38, ry: 0.44, r: 58 },
+          { rx: 0.74, ry: 0.62, r: 36 }
+        ],
+        preferredFlies: ['ninfa', 'streamer'],
+        fishWeights: { marmorata: 28, fario: 25, salmerino: 20, iridea: 18, cavedano: 12, temolo: 10 }
+      },
+      {
+        id: 'frasche',
+        name: 'Sotto le Frasche',
+        short: 'Riva ombrosa e tronchi',
+        speed: 0.98,
+        waterTint: ['#154046', '#21595e', '#113339'],
+        bankColor: '#273a25',
+        pebbleDensity: 0.85,
+        rocks: [
+          { rx: 0.22, ry: 0.55, r: 32 },
+          { rx: 0.70, ry: 0.40, r: 28 }
+        ],
+        hasBranches: true,
+        preferredFlies: ['mayfly', 'adams', 'ninfa'],
+        fishWeights: { cavedano: 30, fario: 28, iridea: 22, salmerino: 18, temolo: 14, marmorata: 10 }
+      },
+      {
+        id: 'cascata',
+        name: 'La Cascata',
+        short: 'Schiuma bianca e ossigenata',
+        speed: 2.0,
+        waterTint: ['#1b6175', '#2a8499', '#144957'],
+        bankColor: '#2b3d35',
+        pebbleDensity: 1.0,
+        hasWaterfall: true,
+        rocks: [
+          { rx: 0.32, ry: 0.28, r: 38 },
+          { rx: 0.68, ry: 0.28, r: 42 },
+          { rx: 0.50, ry: 0.58, r: 26 }
+        ],
+        preferredFlies: ['streamer', 'ninfa'],
+        fishWeights: { salmerino: 30, iridea: 28, marmorata: 20, fario: 22, temolo: 12, cavedano: 8 }
+      }
+    ];
+
+    const FLIES = [
+      {
+        id: 'adams',
+        name: 'Adams',
+        type: 'Secca',
+        desc: 'Universale, galleggia sulla superficie.',
+        svg: `<svg viewBox="0 0 40 28" class="w-8 h-6">
+          <path d="M6 15 Q16 12 28 14" stroke="#5b4636" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <path d="M22 14 L25 4 M20 14 L18 5" stroke="#d1d5db" stroke-width="2" opacity="0.9"/>
+          <path d="M26 14 L34 11 M26 14 L34 15 M26 14 L33 19" stroke="#78350f" stroke-width="1"/>
+          <path d="M12 14 C6 18 6 24 13 24" stroke="#9ca3af" stroke-width="1.6" fill="none"/>
+        </svg>`
+      },
+      {
+        id: 'ninfa',
+        name: 'Pheasant Tail',
+        type: 'Ninfa',
+        desc: 'Scende in profondità nelle buche.',
+        svg: `<svg viewBox="0 0 40 28" class="w-8 h-6">
+          <circle cx="11" cy="13" r="3" fill="#f5c542" stroke="#92400e" stroke-width="0.8"/>
+          <path d="M14 13 Q22 12 31 15" stroke="#854d0e" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <path d="M31 15 L37 13 M31 15 L37 17" stroke="#713f12" stroke-width="1"/>
+          <path d="M12 16 C8 20 8 24 14 24" stroke="#9ca3af" stroke-width="1.5" fill="none"/>
+        </svg>`
+      },
+      {
+        id: 'streamer',
+        name: 'Woolly Bugger',
+        type: 'Streamer',
+        desc: 'Imita un pesciolino, attira i big.',
+        svg: `<svg viewBox="0 0 40 28" class="w-8 h-6">
+          <path d="M6 14 Q18 8 30 14 Q20 20 6 14 Z" fill="#14532d" stroke="#22c55e" stroke-width="0.8" opacity="0.9"/>
+          <path d="M27 14 Q34 10 38 14 Q34 18 27 14 Z" fill="#1f2937"/>
+          <circle cx="9" cy="13" r="2.6" fill="#eab308"/>
+          <path d="M12 18 C9 22 10 25 15 24" stroke="#9ca3af" stroke-width="1.5" fill="none"/>
+        </svg>`
+      },
+      {
+        id: 'mayfly',
+        name: 'Effimera',
+        type: 'Mayfly',
+        desc: 'Delicata, irresistibile in corrente.',
+        svg: `<svg viewBox="0 0 40 28" class="w-8 h-6">
+          <path d="M10 15 Q19 14 30 13" stroke="#d4a373" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <path d="M18 14 Q20 3 26 5 Q23 11 20 14" fill="#fef3c7" stroke="#fde68a" stroke-width="0.8" opacity="0.85"/>
+          <path d="M30 13 L38 9 M30 13 L38 14" stroke="#b08968" stroke-width="0.9"/>
+          <path d="M11 16 C7 20 8 24 13 24" stroke="#9ca3af" stroke-width="1.5" fill="none"/>
+        </svg>`
+      }
+    ];
+
+    const FISH_SPECIES = [
+      {
+        id: 'fario',
+        name: 'Trota Fario',
+        latin: 'Salmo trutta',
+        minW: 0.6, maxW: 2.3,
+        minL: 32, maxL: 52,
+        colors: { bodyTop: '#3e4a32', bodyMid: '#7c7648', belly: '#dfd8b2', fin: '#a3894b' },
+        greeting: "Che il 2027 ti regali albe silenziose sul torrente, acque cristalline e lanci così precisi da far arrossire anche la Fario più diffidente! Buon Anno, amico mio!"
+      },
+      {
+        id: 'iridea',
+        name: 'Trota Iridea',
+        latin: 'Oncorhynchus mykiss',
+        minW: 0.8, maxW: 3.1,
+        minL: 35, maxL: 58,
+        colors: { bodyTop: '#2e544c', bodyMid: '#7b8fa1', belly: '#edf2f7', fin: '#94a3b8' },
+        greeting: "Ti auguro un 2027 pieno di salti acrobatici di gioia, sorrisi brillanti come la fascia iridescente dell'iridea e tanta energia in ogni nuova avventura!"
+      },
+      {
+        id: 'salmerino',
+        name: 'Salmerino di Fonte',
+        latin: 'Salvelinus fontinalis',
+        minW: 0.5, maxW: 1.8,
+        minL: 28, maxL: 44,
+        colors: { bodyTop: '#1f3f3a', bodyMid: '#4c6d5c', belly: '#d97706', fin: '#c2410c' },
+        greeting: "Che il nuovo anno sia puro e prezioso come le sorgenti alpine dove vive il salmerino. Buon 2027, ricco di salute, pace e grandi catture!"
+      },
+      {
+        id: 'marmorata',
+        name: 'Trota Marmorata',
+        latin: 'Salmo marmoratus',
+        minW: 1.8, maxW: 5.4,
+        minL: 48, maxL: 78,
+        colors: { bodyTop: '#3d4039', bodyMid: '#8a8d7e', belly: '#e5e7eb', fin: '#6b7280' },
+        greeting: "Hai preso la regina del fiume! Che il 2027 ti porti soddisfazioni rare e memorabili, esattamente come l'incontro con una grande Marmorata. Buon Anno!"
+      },
+      {
+        id: 'temolo',
+        name: 'Temolo',
+        latin: 'Thymallus thymallus',
+        minW: 0.4, maxW: 1.4,
+        minL: 30, maxL: 46,
+        colors: { bodyTop: '#3b4a5e', bodyMid: '#8ea0b5', belly: '#f1f5f9', fin: '#8b5cf6' },
+        greeting: "Elegante come lo stendardo del Temolo: ti auguro un 2027 fatto di equilibrio, bellezza e pomeriggi infiniti con gli stivaloni nell'acqua fresca!"
+      },
+      {
+        id: 'cavedano',
+        name: 'Cavedano Reale',
+        latin: 'Squalius cephalus',
+        minW: 0.7, maxW: 2.2,
+        minL: 34, maxL: 50,
+        colors: { bodyTop: '#404f47', bodyMid: '#9aa8a0', belly: '#f3f4f6', fin: '#b91c1c' },
+        greeting: "Furbo e combattivo! Che il 2027 non ti faccia mai mancare l'ironia, la leggerezza e il divertimento, anche quando la corrente si fa più forte. Buon Anno!"
+      }
+    ];
+
+    /* =========================================================================
+       WEB AUDIO API (EFFETTI SONORI PROCEDURALI)
+       ========================================================================= */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        return this.enabled;
+      }
+
+      playWhoosh() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.28);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.08, now + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      }
+
+      playSplash(intensity = 0.7) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const bufferSize = this.ctx.sampleRate * 0.28;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(650 + intensity * 400, now);
+        filter.Q.setValueAtTime(1.2, now);
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.16 * intensity, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        noise.start(now);
+      }
+
+      playReelClick() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(980, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.025);
+        gain.gain.setValueAtTime(0.03, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.03);
+      }
+
+      playVictory() {
+        if (!this.enabled || !this.ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        const now = this.ctx.currentTime;
+        notes.forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.11);
+          gain.gain.setValueAtTime(0.001, now + i * 0.11);
+          gain.gain.linearRampToValueAtTime(0.09, now + i * 0.11 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.45);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.11);
+          osc.stop(now + i * 0.11 + 0.46);
+        });
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    /* =========================================================================
+       STATO GLOBALE DEL GIOCO
+       ========================================================================= */
+    const state = {
+      started: false,
+      spot: SPOTS[0],
+      fly: FLIES[0],
+      phase: 'idle', // idle, casting, drifting, bite, fighting, caught
+      castPower: 0.15,
+      castDir: 1,
+      castOscillating: false,
+      flyPos: { x: 0.5, y: 0.5 },
+      lineCurve: 0,
+      driftTimer: 0,
+      biteTimer: 0,
+      biteTimeout: null,
+      targetFish: null,
+      hookedFish: null,
+      tension: 40,
+      distance: 12.0,
+      maxDistance: 12.0,
+      reelAngle: 0,
+      lastReelClickAngle: 0,
+      isDraggingReel: false,
+      lastPointerAngle: 0,
+      isHoldingSpace: false,
+      caughtSpecies: JSON.parse(localStorage.getItem('pesca2027_caught') || '[]'),
+      ripples: [],
+      particles: [],
+      snowflakes: [],
+      pebbles: [],
+      fishShadows: [],
+      currentLines: [],
+      confetti: []
+    };
+
+    /* =========================================================================
+       RIFERIMENTI DOM
+       ========================================================================= */
+    const canvas = document.getElementById('riverCanvas');
+    const ctx = canvas.getContext('2d');
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const cCtx = confettiCanvas.getContext('2d');
+
+    const introOverlay = document.getElementById('introOverlay');
+    const gameHud = document.getElementById('gameHud');
+    const startBtn = document.getElementById('startBtn');
+    const audioToggleBtn = document.getElementById('audioToggleBtn');
+    const spotSelector = document.getElementById('spotSelector');
+    const spotDescMini = document.getElementById('spotDescMini');
+    const flySelector = document.getElementById('flySelector');
+    const flyInfoMini = document.getElementById('flyInfoMini');
+    const statusToast = document.getElementById('statusToast');
+    const biteAlert = document.getElementById('biteAlert');
+
+    const castControls = document.getElementById('castControls');
+    const castBtn = document.getElementById('castBtn');
+    const castNeedle = document.getElementById('castNeedle');
+    const castQualityLabel = document.getElementById('castQualityLabel');
+
+    const fightControls = document.getElementById('fightControls');
+    const tensionFill = document.getElementById('tensionFill');
+    const tensionText = document.getElementById('tensionText');
+    const distanceFill = document.getElementById('distanceFill');
+    const distanceText = document.getElementById('distanceText');
+    const reelWheel = document.getElementById('reelWheel');
+    const reelSpool = document.getElementById('reelSpool');
+    const reelTapBtn = document.getElementById('reelTapBtn');
+
+    const catchModal = document.getElementById('catchModal');
+    const catchFishName = document.getElementById('catchFishName');
+    const catchFishLatin = document.getElementById('catchFishLatin');
+    const catchWeight = document.getElementById('catchWeight');
+    const catchLength = document.getElementById('catchLength');
+    const catchFly = document.getElementById('catchFly');
+    const catchGreeting = document.getElementById('catchGreeting');
+    const fishPreviewCanvas = document.getElementById('fishPreviewCanvas');
+    const continueFishingBtn = document.getElementById('continueFishingBtn');
+    const openJournalFromCatchBtn = document.getElementById('openJournalFromCatchBtn');
+
+    const journalBtn = document.getElementById('journalBtn');
+    const journalModal = document.getElementById('journalModal');
+    const closeJournalBtn = document.getElementById('closeJournalBtn');
+    const journalGrid = document.getElementById('journalGrid');
+    const journalCount = document.getElementById('journalCount');
+    const journalCompleteBanner = document.getElementById('journalCompleteBanner');
+
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+
+    /* =========================================================================
+       INIZIALIZZAZIONE E RESIZE
+       ========================================================================= */
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * Math.min(window.devicePixelRatio || 1, 2);
+      canvas.height = H * Math.min(window.devicePixelRatio || 1, 2);
+      ctx.setTransform(Math.min(window.devicePixelRatio || 1, 2), 0, 0, Math.min(window.devicePixelRatio || 1, 2), 0, 0);
+
+      confettiCanvas.width = W;
+      confettiCanvas.height = H;
+
+      generateEnvironment();
+    }
+
+    function generateEnvironment() {
+      // Ciottoli sul fondale
+      state.pebbles = [];
+      const count = Math.floor(80 * state.spot.pebbleDensity);
+      for (let i = 0; i < count; i++) {
+        state.pebbles.push({
+          x: 0.16 + Math.random() * 0.68,
+          y: Math.random(),
+          rx: 5 + Math.random() * 14,
+          ry: 3 + Math.random() * 9,
+          rot: Math.random() * Math.PI,
+          tone: Math.floor(40 + Math.random() * 55)
+        });
+      }
+
+      // Linee della corrente
+      state.currentLines = [];
+      for (let i = 0; i < 48; i++) {
+        state.currentLines.push({
+          x: 0.17 + Math.random() * 0.66,
+          y: Math.random(),
+          len: 35 + Math.random() * 80,
+          speed: 0.7 + Math.random() * 0.7,
+          alpha: 0.08 + Math.random() * 0.16
+        });
+      }
+
+      // Fiocchi di brina/neve leggera
+      state.snowflakes = [];
+      for (let i = 0; i < 36; i++) {
+        state.snowflakes.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 1 + Math.random() * 2.2,
+          vx: -0.3 + Math.random() * 0.6,
+          vy: 0.35 + Math.random() * 0.7,
+          alpha: 0.25 + Math.random() * 0.45
+        });
+      }
+
+      // Ombre dei pesci nel fiume
+      state.fishShadows = [];
+      for (let i = 0; i < 5; i++) {
+        state.fishShadows.push({
+          x: 0.24 + Math.random() * 0.52,
+          y: 0.22 + Math.random() * 0.56,
+          size: 0.75 + Math.random() * 0.55,
+          phase: Math.random() * Math.PI * 2,
+          vx: 0,
+          vy: 0,
+          chasing: false
+        });
+      }
+    }
+
+    /* =========================================================================
+       COSTRUZIONE UI DINAMICA
+       ========================================================================= */
+    function renderSelectors() {
+      spotSelector.innerHTML = '';
+      SPOTS.forEach(spot => {
+        const btn = document.createElement('button');
+        btn.className = `px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold border border-white/15 bg-slate-900/50 text-slate-200 hover:bg-slate-800/80 transition cursor-pointer whitespace-nowrap ${state.spot.id === spot.id ? 'pill-active' : ''}`;
+        btn.textContent = spot.name;
+        btn.onclick = () => {
+          sound.init();
+          if (state.phase === 'fighting') return;
+          state.spot = spot;
+          spotDescMini.textContent = spot.short;
+          resetToIdle(`Ti sei spostato a: ${spot.name}`);
+          generateEnvironment();
+          renderSelectors();
+        };
+        spotSelector.appendChild(btn);
+      });
+
+      flySelector.innerHTML = '';
+      FLIES.forEach(fly => {
+        const btn = document.createElement('button');
+        btn.className = `flex flex-col items-center justify-center p-1.5 sm:p-2 rounded-xl border border-amber-200/15 bg-black/25 hover:bg-black/40 transition cursor-pointer ${state.fly.id === fly.id ? 'pill-active' : 'text-amber-100/85'}`;
+        btn.innerHTML = `${fly.svg}<span class="text-[10px] font-bold mt-0.5 truncate max-w-full">${fly.name}</span>`;
+        btn.onclick = () => {
+          sound.init();
+          if (state.phase === 'fighting') return;
+          state.fly = fly;
+          flyInfoMini.textContent = `${fly.name} (${fly.type}) — ${fly.desc}`;
+          renderSelectors();
+        };
+        flySelector.appendChild(btn);
+      });
+
+      journalCount.textContent = `${state.caughtSpecies.length}/${FISH_SPECIES.length}`;
+    }
+
+    function setStatus(msg) {
+      statusToast.textContent = msg;
+    }
+
+    /* =========================================================================
+       LOGICA DI PESCA A MOSCA
+       ========================================================================= */
+    function resetToIdle(msg = 'Scegli una mosca e prepara il lancio!') {
+      clearTimeout(state.biteTimeout);
+      state.phase = 'idle';
+      state.castOscillating = false;
+      state.castPower = 0.15;
+      state.castDir = 1;
+      state.hookedFish = null;
+      state.targetFish = null;
+      biteAlert.classList.add('hidden');
+      castControls.classList.remove('hidden');
+      fightControls.classList.add('hidden');
+      castBtn.textContent = '🎯 Esegui Falso Lancio';
+      castQualityLabel.textContent = 'Tieni premuto o clicca';
+      castNeedle.style.left = '12%';
+      setStatus(msg);
+    }
+
+    function handleCastButton() {
+      sound.init();
+      if (state.phase === 'idle') {
+        state.phase = 'casting';
+        state.castOscillating = true;
+        castBtn.textContent = '✨ Rilascia nella Zona Verde!';
+        setStatus('Falso lancio in corso... rilascia nella zona verde per posare la mosca!');
+        sound.playWhoosh();
+      } else if (state.phase === 'casting') {
+        performCast();
+      } else if (state.phase === 'bite') {
+        hookFish();
+      } else if (state.phase === 'drifting') {
+        sound.playWhoosh();
+        resetToIdle('Hai recuperato la lenza. Prepara un nuovo lancio!');
+      }
+    }
+
+    function performCast() {
+      state.castOscillating = false;
+      sound.playWhoosh();
+
+      const p = state.castPower;
+      const inSweetSpot = p >= 0.62 && p <= 0.86;
+      const qualityMsg = inSweetSpot
+        ? 'Lancio perfetto! La mosca si posa leggera sull’acqua...'
+        : p > 0.86
+          ? 'Lancio lungo e deciso! La mosca è in deriva...'
+          : 'Lancio corto ma preciso. La mosca è in deriva...';
+
+      setStatus(qualityMsg);
+      castQualityLabel.textContent = inSweetSpot ? 'Perfetto!' : 'Buono';
+
+      // Posizione di atterraggio della mosca
+      state.flyPos = {
+        x: 0.32 + Math.random() * 0.36,
+        y: Math.max(0.22, 0.72 - p * 0.45)
+      };
+
+      state.phase = 'drifting';
+      state.driftTimer = 0;
+      castBtn.textContent = '↩️ Rilancia';
+      addRipple(state.flyPos.x * W, state.flyPos.y * H, 10, 0.9);
+      sound.playSplash(0.35);
+
+      // Calcolo tempo abboccata (più rapido se la mosca è ideale per la postazione)
+      const isPreferred = state.spot.preferredFlies.includes(state.fly.id);
+      const delayMs = (isPreferred ? 2200 : 3800) + Math.random() * 2400;
+
+      // Seleziona un pesce ombra che punterà l'esca
+      state.targetFish = state.fishShadows[Math.floor(Math.random() * state.fishShadows.length)];
+      state.targetFish.chasing = true;
+
+      clearTimeout(state.biteTimeout);
+      state.biteTimeout = setTimeout(() => {
+        if (state.phase === 'drifting') triggerBite();
+      }, delayMs);
+    }
+
+    function triggerBite() {
+      state.phase = 'bite';
+      state.biteTimer = 2.6;
+      biteAlert.classList.remove('hidden');
+      castBtn.textContent = '⚡ FERRA LA TROTA! (Click)';
+      setStatus('ABBOCCATA! Clicca subito per ferrare il pesce!');
+      addRipple(state.flyPos.x * W, state.flyPos.y * H, 22, 1.0);
+      addSplashParticles(state.flyPos.x * W, state.flyPos.y * H, 14);
+      sound.playSplash(1.0);
+    }
+
+    function chooseSpecies() {
+      const weights = state.spot.fishWeights;
+      let total = 0;
+      Object.values(weights).forEach(w => total += w);
+      let r = Math.random() * total;
+      for (const sp of FISH_SPECIES) {
+        r -= (weights[sp.id] || 10);
+        if (r <= 0) return sp;
+      }
+      return FISH_SPECIES[0];
+    }
+
+    function hookFish() {
+      clearTimeout(state.biteTimeout);
+      state.phase = 'fighting';
+      biteAlert.classList.add('hidden');
+      castControls.classList.add('hidden');
+      fightControls.classList.remove('hidden');
+
+      const sp = chooseSpecies();
+      const sizeFactor = Math.random();
+      state.hookedFish = {
+        species: sp,
+        weight: (sp.minW + (sp.maxW - sp.minW) * sizeFactor).toFixed(2),
+        length: Math.round(sp.minL + (sp.maxL - sp.minL) * sizeFactor)
+      };
+
+      state.distance = 9.5 + Math.random() * 5.5;
+      state.maxDistance = state.distance;
+      state.tension = 46;
+      sound.playSplash(0.95);
+      addSplashParticles(state.flyPos.x * W, state.flyPos.y * H, 18);
+      setStatus(`Hai allamato un bel pesce! Recupera gestendo la tensione!`);
+    }
+
+    function applyReelPull(amount = 0.28) {
+      if (state.phase !== 'fighting') return;
+      state.distance = Math.max(0, state.distance - amount);
+      state.tension = Math.min(100, state.tension + amount * 13);
+      state.reelAngle += amount * 95;
+      reelSpool.style.transform = `rotate(${state.reelAngle}deg)`;
+
+      if (Math.abs(state.reelAngle - state.lastReelClickAngle) > 28) {
+        sound.playReelClick();
+        state.lastReelClickAngle = state.reelAngle;
+      }
+
+      if (Math.random() < 0.22) {
+        addRipple(state.flyPos.x * W, state.flyPos.y * H, 12, 0.7);
+      }
+
+      if (state.distance <= 0.1) {
+        landFish();
+      }
+    }
+
+    function landFish() {
+      state.phase = 'caught';
+      fightControls.classList.add('hidden');
+      sound.playVictory();
+      launchConfetti();
+
+      const fish = state.hookedFish;
+      if (!state.caughtSpecies.includes(fish.species.id)) {
+        state.caughtSpecies.push(fish.species.id);
+        localStorage.setItem('pesca2027_caught', JSON.stringify(state.caughtSpecies));
+      }
+      journalCount.textContent = `${state.caughtSpecies.length}/${FISH_SPECIES.length}`;
+
+      catchFishName.textContent = fish.species.name;
+      catchFishLatin.textContent = fish.species.latin;
+      catchWeight.textContent = `${fish.weight} kg`;
+      catchLength.textContent = `${fish.length} cm`;
+      catchFly.textContent = state.fly.name;
+      catchGreeting.textContent = `"${fish.species.greeting}"`;
+
+      drawFishIllustration(fishPreviewCanvas, fish.species);
+      catchModal.classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       EFFETTI VISIVI: ANELLI, SCHIZZI, CORIANDOLI
+       ========================================================================= */
+    function addRipple(x, y, maxR = 40, alpha = 0.8) {
+      state.ripples.push({ x, y, r: 4, maxR: maxR + 28, alpha });
+    }
+
+    function addSplashParticles(x, y, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.5 + Math.random() * 3.8;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.2,
+          life: 1,
+          r: 2 + Math.random() * 2.5
+        });
+      }
+    }
+
+    function launchConfetti() {
+      state.confetti = [];
+      const colors = ['#f5c542', '#fde68a', '#ffffff', '#38bdf8', '#f59e0b'];
+      for (let i = 0; i < 95; i++) {
+        state.confetti.push({
+          x: W * (0.2 + Math.random() * 0.6),
+          y: H * 0.28,
+          vx: (Math.random() - 0.5) * 10,
+          vy: -4 - Math.random() * 8,
+          size: 4 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI,
+          vRot: (Math.random() - 0.5) * 0.25,
+          life: 1
+        });
+      }
+    }
+
+    /* =========================================================================
+       DISEGNO REALISTICO DEL PESCE (MODALE E CARNET)
+       ========================================================================= */
+    function drawFishIllustration(targetCanvas, species) {
+      const fCtx = targetCanvas.getContext('2d');
+      const w = targetCanvas.width;
+      const h = targetCanvas.height;
+      fCtx.clearRect(0, 0, w, h);
+
+      fCtx.save();
+      fCtx.translate(w / 2, h / 2);
+
+      // Pinna caudale
+      fCtx.fillStyle = species.colors.fin;
+      fCtx.beginPath();
+      fCtx.moveTo(-78, 0);
+      fCtx.lineTo(-116, -28);
+      fCtx.quadraticCurveTo(-104, 0, -116, 28);
+      fCtx.closePath();
+      fCtx.fill();
+
+      // Pinna dorsale (più grande per il temolo)
+      fCtx.fillStyle = species.colors.fin;
+      fCtx.beginPath();
+      if (species.id === 'temolo') {
+        fCtx.moveTo(-22, -18);
+        fCtx.lineTo(-42, -52);
+        fCtx.quadraticCurveTo(0, -48, 22, -20);
+      } else {
+        fCtx.moveTo(-18, -18);
+        fCtx.lineTo(-32, -38);
+        fCtx.quadraticCurveTo(-4, -34, 14, -20);
+      }
+      fCtx.closePath();
+      fCtx.globalAlpha = 0.85;
+      fCtx.fill();
+      fCtx.globalAlpha = 1;
+
+      // Pinne ventrali e pettorale
+      fCtx.fillStyle = species.colors.fin;
+      fCtx.beginPath();
+      fCtx.moveTo(28, 14);
+      fCtx.lineTo(6, 34);
+      fCtx.lineTo(0, 18);
+      fCtx.closePath();
+      fCtx.fill();
+
+      if (species.id === 'salmerino') {
+        fCtx.strokeStyle = '#ffffff';
+        fCtx.lineWidth = 2;
+        fCtx.stroke();
+      }
+
+      // Corpo con gradiente
+      const bodyGrad = fCtx.createLinearGradient(0, -32, 0, 32);
+      bodyGrad.addColorStop(0, species.colors.bodyTop);
+      bodyGrad.addColorStop(0.55, species.colors.bodyMid);
+      bodyGrad.addColorStop(1, species.colors.belly);
+
+      fCtx.fillStyle = bodyGrad;
+      fCtx.beginPath();
+      fCtx.moveTo(96, 2);
+      fCtx.quadraticCurveTo(45, -36, -24, -24);
+      fCtx.quadraticCurveTo(-68, -16, -86, 0);
+      fCtx.quadraticCurveTo(-68, 16, -24, 24);
+      fCtx.quadraticCurveTo(45, 36, 96, 2);
+      fCtx.closePath();
+      fCtx.fill();
+
+      // Livrea specifica
+      if (species.id === 'iridea') {
+        const band = fCtx.createLinearGradient(-70, 0, 75, 0);
+        band.addColorStop(0, 'rgba(244,114,182,0.15)');
+        band.addColorStop(0.5, 'rgba(244,114,182,0.65)');
+        band.addColorStop(1, 'rgba(244,114,182,0.2)');
+        fCtx.strokeStyle = band;
+        fCtx.lineWidth = 10;
+        fCtx.beginPath();
+        fCtx.moveTo(-68, 2);
+        fCtx.quadraticCurveTo(0, -2, 74, 2);
+        fCtx.stroke();
+      } else if (species.id === 'marmorata') {
+        fCtx.strokeStyle = 'rgba(229,231,235,0.45)';
+        fCtx.lineWidth = 4;
+        for (let x = -56; x < 55; x += 14) {
+          fCtx.beginPath();
+          fCtx.moveTo(x, -18);
+          fCtx.bezierCurveTo(x + 8, -4, x - 6, 6, x + 4, 18);
+          fCtx.stroke();
+        }
+      } else if (species.id === 'fario' || species.id === 'salmerino') {
+        for (let i = 0; i < 22; i++) {
+          const sx = -58 + Math.random() * 116;
+          const sy = -15 + Math.random() * 26;
+          const isRed = i % 3 === 0;
+          fCtx.beginPath();
+          fCtx.arc(sx, sy, isRed ? 3 : 2.2, 0, Math.PI * 2);
+          fCtx.fillStyle = isRed ? '#dc2626' : '#1f2937';
+          fCtx.fill();
+          if (isRed) {
+            fCtx.strokeStyle = 'rgba(255,255,255,0.65)';
+            fCtx.lineWidth = 0.8;
+            fCtx.stroke();
+          }
+        }
+      }
+
+      // Occhio
+      fCtx.beginPath();
+      fCtx.arc(72, -6, 5.5, 0, Math.PI * 2);
+      fCtx.fillStyle = '#fde68a';
+      fCtx.fill();
+      fCtx.beginPath();
+      fCtx.arc(73.5, -6, 3, 0, Math.PI * 2);
+      fCtx.fillStyle = '#0f172a';
+      fCtx.fill();
+      fCtx.beginPath();
+      fCtx.arc(74.5, -7.2, 1, 0, Math.PI * 2);
+      fCtx.fillStyle = '#ffffff';
+      fCtx.fill();
+
+      fCtx.restore();
+    }
+
+    /* =========================================================================
+       CARNET DI PESCA
+       ========================================================================= */
+    function renderJournal() {
+      journalGrid.innerHTML = '';
+      FISH_SPECIES.forEach(sp => {
+        const caught = state.caughtSpecies.includes(sp.id);
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-3 border transition ${caught ? 'bg-slate-900/75 border-amber-300/35' : 'bg-slate-950/50 border-white/10 opacity-75'}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-display font-bold text-base ${caught ? 'text-amber-100' : 'text-slate-400'}">${caught ? sp.name : 'Specie da scoprire'}</span>
+            <span class="text-xs px-2 py-0.5 rounded-full ${caught ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${caught ? '✓ Catturato' : '???'}</span>
+          </div>
+          <p class="text-[11px] italic text-slate-400 mb-2">${caught ? sp.latin : 'Pesca nelle diverse postazioni per sbloccarlo'}</p>
+          ${caught ? `<p class="text-xs text-amber-50/90 leading-relaxed bg-amber-500/10 rounded-xl p-2 border border-amber-300/20">"${sp.greeting}"</p>` : ''}
+        `;
+        journalGrid.appendChild(card);
+      });
+
+      if (state.caughtSpecies.length === FISH_SPECIES.length) {
+        journalCompleteBanner.classList.remove('hidden');
+      }
+    }
+
+    /* =========================================================================
+       LOOP PRINCIPALE DI ANIMAZIONE & DISEGNO DEL FIUME
+       ========================================================================= */
+    let lastTime = 0;
+
+    function updateAndDraw(ts) {
+      const dt = Math.min((ts - lastTime) / 1000 || 0.016, 0.05);
+      lastTime = ts;
+
+      // 1. Aggiornamento logica fasi
+      if (state.phase === 'casting' && state.castOscillating) {
+        state.castPower += state.castDir * dt * 1.15;
+        if (state.castPower >= 0.96) { state.castPower = 0.96; state.castDir = -1; }
+        if (state.castPower <= 0.08) { state.castPower = 0.08; state.castDir = 1; }
+        castNeedle.style.left = `${state.castPower * 96}%`;
+        state.lineCurve = (state.castPower - 0.5) * 140;
+      }
+
+      if (state.phase === 'drifting') {
+        state.flyPos.y += state.spot.speed * 0.014 * dt;
+        state.flyPos.x += Math.sin(ts * 0.002) * 0.00025;
+        if (state.flyPos.y > 0.85) {
+          resetToIdle('La corrente ha portato la mosca troppo a valle. Rilancia!');
+        }
+      }
+
+      if (state.phase === 'bite') {
+        state.biteTimer -= dt;
+        if (state.biteTimer <= 0) {
+          resetToIdle('Peccato, la trota ha sputato la mosca! Riprova!');
+        }
+      }
+
+      if (state.phase === 'fighting') {
+        // Il pesce tira verso il largo
+        state.tension = Math.max(0, state.tension - dt * 14 + Math.sin(ts * 0.007) * 0.35);
+        state.distance = Math.min(state.maxDistance + 1.5, state.distance + dt * 0.85);
+
+        if (state.isHoldingSpace) {
+          applyReelPull(dt * 2.2);
+        }
+
+        // Movimento pesce sull'acqua
+        state.flyPos.x = 0.5 + Math.sin(ts * 0.004) * 0.12;
+        state.flyPos.y = Math.max(0.24, Math.min(0.76, 0.78 - (state.distance / state.maxDistance) * 0.48));
+
+        // Aggiorna UI tensione
+        tensionFill.style.width = `${state.tension}%`;
+        distanceText.textContent = `${state.distance.toFixed(1)} m`;
+        distanceFill.style.width = `${Math.max(0, (state.distance / state.maxDistance) * 100)}%`;
+
+        if (state.tension < 20) {
+          tensionText.textContent = 'Troppo bassa!';
+          tensionText.className = 'text-sky-300';
+          tensionFill.className = 'absolute inset-y-0 left-0 bg-sky-400 rounded-full transition-all duration-75';
+        } else if (state.tension > 72) {
+          tensionText.textContent = 'Pericolo rottura!';
+          tensionText.className = 'text-rose-400';
+          tensionFill.className = 'absolute inset-y-0 left-0 bg-rose-500 rounded-full transition-all duration-75';
+        } else {
+          tensionText.textContent = 'Ottimale';
+          tensionText.className = 'text-emerald-300';
+          tensionFill.className = 'absolute inset-y-0 left-0 bg-gradient-to-r from-emerald-400 to-amber-300 rounded-full transition-all duration-75';
+        }
+
+        if (state.tension >= 99.5) {
+          resetToIdle('Oh no! La lenza si è spezzata per troppa tensione! Riprova!');
+        } else if (state.tension <= 0.5) {
+          resetToIdle('Peccato, il pesce si è slamato con la lenza lenta!');
+        }
+      }
+
+      // 2. Disegno del Fiume (Vista 3/4 dall'alto)
+      drawRiver(ts, dt);
+
+      // 3. Disegno Coriandoli
+      drawConfetti(dt);
+
+      requestAnimationFrame(updateAndDraw);
+    }
+
+    function drawRiver(ts, dt) {
+      const bankW = W * 0.14;
+
+      // Rive di montagna
+      ctx.fillStyle = state.spot.bankColor;
+      ctx.fillRect(0, 0, W, H);
+
+      // Gradiente acqua
+      const waterGrad = ctx.createLinearGradient(bankW, 0, W - bankW, 0);
+      waterGrad.addColorStop(0, state.spot.waterTint[0]);
+      waterGrad.addColorStop(0.5, state.spot.waterTint[1]);
+      waterGrad.addColorStop(1, state.spot.waterTint[2]);
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(bankW, 0, W - bankW * 2, H);
+
+      // Ciottoli sul fondale
+      state.pebbles.forEach(p => {
+        ctx.save();
+        ctx.translate(p.x * W, p.y * H);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = `rgba(${p.tone}, ${p.tone + 10}, ${p.tone + 12}, 0.28)`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.rx, p.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Cascata in alto per la postazione Cascata
+      if (state.spot.hasWaterfall) {
+        const wfGrad = ctx.createLinearGradient(0, 0, 0, H * 0.22);
+        wfGrad.addColorStop(0, 'rgba(255,255,255,0.82)');
+        wfGrad.addColorStop(0.6, 'rgba(224,242,254,0.45)');
+        wfGrad.addColorStop(1, 'rgba(224,242,254,0)');
+        ctx.fillStyle = wfGrad;
+        ctx.fillRect(bankW + W * 0.08, 0, W - bankW * 2 - W * 0.16, H * 0.22);
+      }
+
+      // Linee della corrente che scorre
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = 2;
+      state.currentLines.forEach(line => {
+        line.y += dt * 0.18 * state.spot.speed * line.speed;
+        if (line.y > 1.1) line.y = -0.1;
+        ctx.globalAlpha = line.alpha;
+        ctx.beginPath();
+        ctx.moveTo(line.x * W, line.y * H);
+        ctx.quadraticCurveTo(
+          line.x * W + Math.sin(ts * 0.002 + line.y * 8) * 6,
+          line.y * H + line.len * 0.5,
+          line.x * W,
+          line.y * H + line.len
+        );
+        ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+
+      // Massi e schiuma bianca
+      state.spot.rocks.forEach(rock => {
+        const rx = rock.rx * W;
+        const ry = rock.ry * H;
+        // Schiuma
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(rx, ry - 4, rock.r + 6 + Math.sin(ts * 0.006) * 2, Math.PI * 1.1, Math.PI * 1.9);
+        ctx.stroke();
+        // Roccia
+        const rGrad = ctx.createRadialGradient(rx - rock.r * 0.3, ry - rock.r * 0.3, 4, rx, ry, rock.r);
+        rGrad.addColorStop(0, '#64748b');
+        rGrad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = rGrad;
+        ctx.beginPath();
+        ctx.ellipse(rx, ry, rock.r, rock.r * 0.78, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Ombre dei pesci
+      state.fishShadows.forEach(f => {
+        f.phase += dt * 4;
+        if (f.chasing && state.phase === 'drifting') {
+          f.x += (state.flyPos.x - f.x) * dt * 1.1;
+          f.y += (state.flyPos.y - f.y) * dt * 1.1;
+        } else {
+          f.x += Math.sin(ts * 0.0008 + f.phase * 0.1) * dt * 0.015;
+          f.y += Math.cos(ts * 0.0006 + f.phase * 0.1) * dt * 0.008;
+        }
+        drawFishShadow(f.x * W, f.y * H, f.size, Math.sin(f.phase) * 0.18);
+      });
+
+      // Anelli concentrici
+      state.ripples = state.ripples.filter(r => r.alpha > 0.02);
+      state.ripples.forEach(r => {
+        r.r += dt * 36;
+        r.alpha -= dt * 0.55;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(0, r.alpha)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(r.x, r.y, r.r, r.r * 0.6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // Particelle splash
+      state.particles = state.particles.filter(p => p.life > 0);
+      state.particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.15;
+        p.life -= dt * 1.8;
+        ctx.fillStyle = `rgba(240, 249, 255, ${Math.max(0, p.life)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Canna da pesca & Lenza
+      const rodX = W * 0.52;
+      const rodY = H - 24;
+      const tipX = W * 0.5 + (state.phase === 'casting' ? state.lineCurve * 0.4 : 0);
+      const tipY = H * 0.72;
+
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(rodX, rodY);
+      ctx.quadraticCurveTo(W * 0.51, H * 0.85, tipX, tipY);
+      ctx.stroke();
+
+      if (state.phase !== 'idle') {
+        const fx = state.phase === 'casting' ? tipX + state.lineCurve : state.flyPos.x * W;
+        const fy = state.phase === 'casting' ? tipY - 120 - state.castPower * 80 : state.flyPos.y * H;
+
+        ctx.strokeStyle = state.phase === 'fighting' ? '#fde68a' : 'rgba(255, 255, 255, 0.82)';
+        ctx.lineWidth = state.phase === 'fighting' ? 2.2 : 1.6;
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.quadraticCurveTo((tipX + fx) / 2 + (state.phase === 'drifting' ? 26 : 0), (tipY + fy) / 2 - (state.phase === 'casting' ? 40 : 0), fx, fy);
+        ctx.stroke();
+
+        // Mosca sull'acqua
+        if (state.phase !== 'casting') {
+          ctx.fillStyle = '#fde68a';
+          ctx.beginPath();
+          ctx.arc(fx, fy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+
+      // Rive: bordi rocce e pini stilizzati
+      ctx.fillStyle = '#1b3122';
+      for (let y = 20; y < H; y += 90) {
+        ctx.beginPath();
+        ctx.arc(bankW * 0.32, y, 26, 0, Math.PI * 2);
+        ctx.arc(W - bankW * 0.32, y + 35, 28, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Brina / neve leggera
+      state.snowflakes.forEach(s => {
+        s.x += s.vx;
+        s.y += s.vy;
+        if (s.y > H) { s.y = -5; s.x = Math.random() * W; }
+        ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function drawFishShadow(x, y, scale, wiggle) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(-Math.PI / 2 + wiggle * 0.35);
+      ctx.scale(scale, scale);
+      ctx.fillStyle = 'rgba(5, 18, 22, 0.42)';
+      ctx.beginPath();
+      ctx.moveTo(22, 0);
+      ctx.quadraticCurveTo(6, -9, -14, -4);
+      ctx.lineTo(-26, -9);
+      ctx.lineTo(-22, 0);
+      ctx.lineTo(-26, 9);
+      ctx.lineTo(-14, 4);
+      ctx.quadraticCurveTo(6, 9, 22, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawConfetti(dt) {
+      cCtx.clearRect(0, 0, W, H);
+      state.confetti = state.confetti.filter(c => c.life > 0);
+      state.confetti.forEach(c => {
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.22;
+        c.rot += c.vRot;
+        c.life -= dt * 0.38;
+        cCtx.save();
+        cCtx.translate(c.x, c.y);
+        cCtx.rotate(c.rot);
+        cCtx.globalAlpha = Math.max(0, c.life);
+        cCtx.fillStyle = c.color;
+        cCtx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.65);
+        cCtx.restore();
+      });
+    }
+
+    /* =========================================================================
+       EVENT LISTENER
+       ========================================================================= */
+    startBtn.addEventListener('click', () => {
+      sound.init();
+      state.started = true;
+      introOverlay.style.opacity = '0';
+      setTimeout(() => introOverlay.classList.add('hidden'), 480);
+      gameHud.classList.remove('opacity-0');
+    });
+
+    audioToggleBtn.addEventListener('click', () => {
+      sound.init();
+      const on = sound.toggle();
+      audioToggleBtn.textContent = on ? '🔊' : '🔇';
+    });
+
+    castBtn.addEventListener('click', handleCastButton);
+    biteAlert.addEventListener('click', () => {
+      if (state.phase === 'bite') hookFish();
+    });
+
+    reelTapBtn.addEventListener('click', () => applyReelPull(0.45));
+
+    // Rotazione mulinello col mouse/touch
+    function getPointerAngle(e) {
+      const rect = reelWheel.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return Math.atan2(clientY - cy, clientX - cx);
+    }
+
+    reelWheel.addEventListener('pointerdown', (e) => {
+      state.isDraggingReel = true;
+      state.lastPointerAngle = getPointerAngle(e);
+      reelWheel.setPointerCapture(e.pointerId);
+    });
+
+    reelWheel.addEventListener('pointermove', (e) => {
+      if (!state.isDraggingReel) return;
+      const ang = getPointerAngle(e);
+      let delta = ang - state.lastPointerAngle;
+      if (delta > Math.PI) delta -= Math.PI * 2;
+      if (delta < -Math.PI) delta += Math.PI * 2;
+      state.lastPointerAngle = ang;
+      if (Math.abs(delta) > 0.02) {
+        applyReelPull(Math.abs(delta) * 0.65);
+      }
+    });
+
+    reelWheel.addEventListener('pointerup', () => {
+      state.isDraggingReel = false;
+    });
+
+    // Barra spaziatrice per recuperare o ferrare
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && state.started) {
+        e.preventDefault();
+        if (state.phase === 'fighting') {
+          state.isHoldingSpace = true;
+        } else if (!e.repeat) {
+          handleCastButton();
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') state.isHoldingSpace = false;
+    });
+
+    continueFishingBtn.addEventListener('click', () => {
+      catchModal.classList.add('hidden');
+      resetToIdle('Bella cattura! Scegli un’altra postazione o continua a pescare!');
+    });
+
+    openJournalFromCatchBtn.addEventListener('click', () => {
+      catchModal.classList.add('hidden');
+      renderJournal();
+      journalModal.classList.remove('hidden');
+    });
+
+    journalBtn.addEventListener('click', () => {
+      renderJournal();
+      journalModal.classList.remove('hidden');
+    });
+
+    closeJournalBtn.addEventListener('click', () => {
+      journalModal.classList.add('hidden');
+    });
+
+    window.addEventListener('resize', resize);
+
+    window.onload = function () {
+      resize();
+      renderSelectors();
+      requestAnimationFrame(updateAndDraw);
+    };
+  </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+  if (!window.THREE) return;
+  const T = THREE, old = document.getElementById('riverCanvas');
+  let R;
+  try { R = new T.WebGLRenderer({ antialias: true }); } catch (e) { return; } // senza WebGL resta la grafica 2D
+  const el = R.domElement;
+  el.style.cssText = 'position:fixed;inset:0;z-index:1';
+  old.after(el); old.style.display = 'none';
+  R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+  R.shadowMap.enabled = true;
+
+  const cam = new T.PerspectiveCamera(55, 1, 0.1, 400), ray = new T.Raycaster();
+  const plane = new T.Plane(new T.Vector3(0, 1, 0), 0);
+  const ground = (x, y) => {
+    ray.setFromCamera({ x: x * 2 - 1, y: 1 - 2 * (0.3 + y * 0.65) }, cam);
+    return ray.ray.intersectPlane(plane, new T.Vector3()) || new T.Vector3(0, 0, -30);
+  };
+  const air = (x, y, d) => {
+    ray.setFromCamera({ x: x * 2 - 1, y: 1 - 2 * y }, cam);
+    return ray.ray.at(d, new T.Vector3());
+  };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const mat = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: 0.9, flatShading: true, ...o });
+  const add = (p, g, m, x = 0, y = 0, z = 0) => {
+    const o = new T.Mesh(g, m); o.position.set(x, y, z); p.add(o); return o;
+  };
+
+  let env, rope, flight = 1, from, prev, scene, water, fishes, fly, rod, line, snow, fall, fish3d, drops = [], rings = [], works = [], key = '', half = 8, nextWork = 1;
+
+  function makeFish(color, opacity) {
+    const g = new T.Group(), m = mat(color, { transparent: true, opacity, roughness: 0.4, metalness: 0.2 });
+    add(g, new T.SphereGeometry(0.5, 12, 8), m).scale.set(0.45, 0.5, 1.5);
+    const tail = add(g, new T.ConeGeometry(0.3, 0.5, 4), m, 0, 0, 0.9);
+    tail.rotation.x = -Math.PI / 2; tail.scale.x = 0.2; g.tail = tail;
+    return g;
+  }
+
+  function build() {
+    if (scene) scene.traverse(o => { o.geometry && o.geometry.dispose(); o.material && o.material.dispose(); });
+    const s = state.spot;
+    R.setSize(W, H);
+    cam.aspect = W / H; cam.position.set(0, 6.5, 9);
+    cam.lookAt(0, 6.5 - Math.tan(0.384) * 20, -11);
+    cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    half = Math.max(4.8, Math.min(9, W / H * 6));
+    scene = new T.Scene();
+    scene.fog = new T.Fog(0x4a4e78, 28, 110);
+
+    const E = {
+      raschiata: { sky: ['#3f86d6', '#8cc4f0', '#e8f4ff', '#cfe0e8'], fog: 0xcfe0e8, far: 130, hemi: 0xdcefff, sun: 0xfff1cf, si: 1.1, ground: 0x7f9a4a, rock: 0xb8ab92, bit: [0xfff3b0, 0.06, 0.25] },
+      buca: { sky: ['#01030d', '#071233', '#1b3566', '#0c1a30'], fog: 0x0c1a30, far: 75, hemi: 0x5870b0, sun: 0x9db8ff, si: 0.7, ground: 0x18251f, rock: 0x3d4658, bit: [0xd8ff6a, 0.16, 0.15] },
+      frasche: { sky: ['#5b2a55', '#c9543c', '#ffc15e', '#8a5a36'], fog: 0x8a5a36, far: 80, hemi: 0xffd9a0, sun: 0xffa04a, si: 1.2, ground: 0x55451f, rock: 0x6b6350, bit: [0xffa52e, 0.17, 0.6] },
+      cascata: { sky: ['#4a5c8c', '#9a9fc8', '#f3c9d2', '#b9c6da'], fog: 0xb9c6da, far: 100, hemi: 0xeaf0ff, sun: 0xffd0d8, si: 0.8, ground: 0xe6ecf8, rock: 0x4d5668, bit: [0xffffff, 0.09, 0.9] }
+    }[s.id];
+    env = E;
+    const c = document.createElement('canvas'); c.width = 4; c.height = 256;
+    const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
+    E.sky.forEach((col, i) => gr.addColorStop([0, 0.06, 0.13, 1][i], col));
+    g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+    scene.background = new T.CanvasTexture(c);
+    scene.fog = new T.Fog(E.fog, 22, E.far);
+    scene.add(new T.HemisphereLight(E.hemi, 0x2a2018, 0.75));
+    const sun = new T.DirectionalLight(E.sun, E.si);
+    sun.position.set(-14, 14, -10); sun.castShadow = true;
+    Object.assign(sun.shadow.camera, { left: -25, right: 25, top: 30, bottom: -30 });
+    scene.add(sun);
+    const orb = air(0.74, 0.04, 150);
+    add(scene, new T.SphereGeometry(s.id === 'buca' ? 2.4 : 1.5, 20, 20), new T.MeshBasicMaterial({ color: s.id === 'frasche' ? 0xffb04a : 0xfff6dc, fog: false }), orb.x, orb.y, orb.z);
+
+    // fondale, ciottoli e acqua
+    const bed = add(scene, new T.PlaneGeometry(half * 2 + 2, 110), mat(s.waterTint[2]), 0, -1.2, -40);
+    bed.rotation.x = -Math.PI / 2;
+    const stone = new T.DodecahedronGeometry(1, 0), pm = mat(0x6f7a72);
+    for (let i = 0; i < 110 * s.pebbleDensity; i++)
+      add(scene, stone, pm, rnd(-half, half), -1.1, rnd(-30, 7)).scale.set(rnd(0.15, 0.5), 0.15, rnd(0.15, 0.5));
+
+    water = add(scene, new T.PlaneGeometry(half * 2 + 1, 110, 70, 260), new T.MeshPhongMaterial({
+      color: s.waterTint[1], specular: 0xffd2a0, shininess: 90, transparent: true, opacity: s.id === 'buca' ? 0.88 : 0.7
+    }), 0, 0, -40);
+    water.rotation.x = -Math.PI / 2; water.receiveShadow = true;
+
+    // rive e paesaggio
+    const bank = mat(E.ground), white = mat(0xeef3ff), trunk = mat(0x4a3320), green = mat(0x1d4634);
+    const cone = new T.ConeGeometry(1, 1.4, 7), ball = new T.IcosahedronGeometry(1, 1), cyl = new T.CylinderGeometry(0.7, 1, 1, 6);
+    const put = (geo, m, x, y, z, sx, sy = sx, sz = sx) => { const o = add(scene, geo, m, x, y, z); o.scale.set(sx, sy, sz); o.castShadow = true; return o; };
+    const edge = mat(E.rock);
+    const peaks = (col, cap, hMin, hMax) => {
+      for (let i = 0; i < 11; i++) {
+        const ht = rnd(hMin, hMax), m = add(scene, new T.ConeGeometry(ht * 1.2, ht, 6), mat(col), (i - 5) * 11 + rnd(-3, 3), ht / 2 - 1, -75 + rnd(-8, 8));
+        if (cap) add(m, new T.ConeGeometry(ht * 0.365, ht * 0.3, 6), white, 0, ht * 0.354, 0);
+      }
+    };
+    for (const side of [-1, 1]) {
+      add(scene, new T.BoxGeometry(40, 1.8, 110), bank, side * (half + 20), -0.4, -40).receiveShadow = true;
+      for (let z = 6; z > -60; z -= 1.3) put(stone, edge, side * (half + rnd(0, 0.6)), rnd(0, 0.3), z, rnd(0.4, 1), rnd(0.3, 0.7), rnd(0.5, 1));
+    }
+    const side = () => Math.random() < 0.5 ? -1 : 1;
+    if (s.id === 'raschiata') { // ghiaieto soleggiato, salici e prati
+      peaks(0x5f86a0, true, 6, 11);
+      const leaf = [mat(0x9dbb45), mat(0x6f9c3c)], flower = [mat(0xffe15a), mat(0xffffff), mat(0xe8648c)];
+      for (let i = 0; i < 160; i++) put(stone, edge, side() * (half + rnd(-1.2, 3)), rnd(0, 0.5), rnd(-45, 6), rnd(0.15, 0.45));
+      for (let i = 0; i < 34; i++) {
+        const x = side() * (half + rnd(2.5, 13)), z = rnd(-55, 0);
+        put(cyl, trunk, x, 1.2, z, 0.2, 1.6, 0.2);
+        for (let j = 0; j < 4; j++) put(ball, leaf[i % 2], x + rnd(-0.8, 0.8), rnd(2, 3), z + rnd(-0.8, 0.8), rnd(0.6, 1.1));
+      }
+      for (let i = 0; i < 150; i++) put(stone, flower[i % 3], side() * (half + rnd(1.5, 9)), 0.6, rnd(-30, 6), 0.08);
+    } else if (s.id === 'buca') { // forra notturna tra pareti di roccia
+      const cliff = [mat(0x2b3446), mat(0x3b465c)];
+      for (const d of [-1, 1]) for (let z = 0; z > -60; z -= 3.2) {
+        const ht = rnd(3, 9) + (z < -20 ? 3 : 0);
+        put(stone, cliff[Math.random() * 2 | 0], d * (half + rnd(2, 3.5)), ht * 0.35, z, rnd(1.8, 2.8), ht * 0.7, rnd(1.8, 3)).rotation.y = rnd(0, 3);
+        put(cone, green, d * (half + rnd(2.5, 4)), ht * 1.05 + 0.6, z, 0.7, rnd(0.9, 1.6), 0.7);
+      }
+      const n = 500, a = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { const v = air(Math.random(), rnd(0, 0.11), 160); a.set([v.x, v.y, v.z], i * 3); }
+      const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.BufferAttribute(a, 3));
+      scene.add(new T.Points(bg, new T.PointsMaterial({ color: 0xffffff, size: 1.5, sizeAttenuation: false, fog: false })));
+    } else if (s.id === 'frasche') { // bosco al tramonto con fronde sull'acqua
+      const leaf = [mat(0xd9771f), mat(0xa8391f), mat(0xc9a227), mat(0x5d6b24)];
+      for (let i = 0; i < 70; i++) {
+        const d = side(), x = d * (half + rnd(1, 11)), z = rnd(-55, 2);
+        put(cyl, trunk, x, 2.2, z, 0.22, 4, 0.22);
+        for (let j = 0; j < 3; j++) put(ball, leaf[(i + j) % 4], x + rnd(-1, 1), rnd(3.8, 5.6), z + rnd(-1, 1), rnd(0.9, 1.6));
+      }
+      for (const [d, z] of [[-1, -3], [1, -10], [-1, -18], [1, -26]]) { // rami protesi e tronchi caduti
+        put(cyl, trunk, d * (half - 1.5), 3, z, 0.14, 4.5, 0.14).rotation.z = d * 1.25;
+        for (let j = 0; j < 14; j++) put(ball, leaf[j % 4], d * (half - rnd(0, 3.5)), rnd(2.5, 3.8), z + rnd(-1, 1), rnd(0.25, 0.6));
+        put(cyl, trunk, d * (half - 1), 0.15, z - 4, 0.35, 4, 0.35).rotation.set(0, d * 0.5, Math.PI / 2);
+      }
+      for (let i = 0; i < 180; i++) put(cone, leaf[3], side() * (half + rnd(-0.5, 1)), 0.5, rnd(-35, 5), 0.06, rnd(0.5, 1), 0.06);
+    } else { // alta montagna innevata
+      peaks(0x66759c, true, 10, 19);
+      for (let i = 0; i < 90; i++) {
+        const x = side() * (half + rnd(1.5, 14)), z = rnd(-55, 2), k = rnd(0.7, 1.4);
+        for (let j = 0; j < 3; j++) {
+          put(cone, green, x, 0.9 + j * 0.65 * k, z, k * (1 - j * 0.24));
+          put(cone, white, x, 0.9 + j * 0.65 * k + k * 0.46 * (1 - j * 0.24), z, k * 0.36 * (1 - j * 0.24));
+        }
+      }
+      for (let i = 0; i < 50; i++) put(ball, white, side() * (half + rnd(0, 5)), 0.4, rnd(-28, 6), rnd(0.4, 1.1), 0.35, rnd(0.4, 1.1));
+    }
+
+    // massi con schiuma
+    for (const k of s.rocks) {
+      const p = ground(k.rx, k.ry), r = k.r / 24;
+      const m = add(scene, new T.DodecahedronGeometry(r, 1), mat(E.rock), p.x, r * 0.2, p.z);
+      m.scale.y = 0.75; m.rotation.set(rnd(0, 3), rnd(0, 3), 0); m.castShadow = true;
+      const foam = add(scene, new T.TorusGeometry(r * 1.1, 0.09, 5, 24), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 }), p.x, 0.05, p.z);
+      foam.rotation.x = Math.PI / 2;
+    }
+
+    fall = null;
+    if (s.hasWaterfall) {
+      const rockm = mat(0x39404c), foamm = new T.MeshBasicMaterial({ color: 0xf2faff });
+      for (let i = 0; i < 16; i++) { const d = i % 2 ? 1 : -1; add(scene, stone, rockm, d * (half * 0.75 + rnd(0, 4)), rnd(0, 6), rnd(-33, -29)).scale.setScalar(rnd(2, 3.4)); }
+      add(scene, new T.BoxGeometry(half * 1.5, 7, 2), rockm, 0, 2.5, -32);
+      add(scene, new T.BoxGeometry(half * 1.4, 6, 0.2), new T.MeshBasicMaterial({ color: 0xbfe6f5, transparent: true, opacity: 0.75 }), 0, 3, -30.8);
+      for (let i = 0; i < 60; i++) add(scene, stone, foamm, rnd(-half * 0.7, half * 0.7), 0, rnd(-30.5, -28.5)).scale.setScalar(rnd(0.2, 0.7));
+      const n = 1400, a = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) a.set([rnd(-half * 0.7, half * 0.7), rnd(0, 6), -30.5 + rnd(0, 0.8)], i * 3);
+      const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.BufferAttribute(a, 3));
+      fall = new T.Points(bg, new T.PointsMaterial({ color: 0xffffff, size: 0.3, transparent: true, opacity: 0.85 }));
+      scene.add(fall);
+    }
+
+    fishes = state.fishShadows.map(f => { const m = makeFish(0x0b1b20, 0.85); m.scale.setScalar(f.size); scene.add(m); return m; });
+    fish3d = makeFish(0xc9a24b, 1); scene.add(fish3d);
+
+    fly = new T.Group(); scene.add(fly);
+    add(fly, new T.SphereGeometry(0.1, 8, 8), new T.MeshBasicMaterial({ color: 0xffd75e }));
+    for (const a of [-0.7, 0.7]) add(fly, new T.ConeGeometry(0.07, 0.3, 5), new T.MeshBasicMaterial({ color: 0xfff7e0 }), a * 0.12, 0.13, 0).rotation.z = -a;
+
+    rod = add(scene, new T.BufferGeometry(), mat(0x9a5a22, { roughness: 0.4 }));
+    line = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: 0xfff4c2, fog: false })); rope = null; flight = 1; prev = state.phase;
+    line.frustumCulled = false; scene.add(line);
+
+    const sa = new Float32Array(600 * 3);
+    for (let i = 0; i < 600; i++) sa.set([rnd(-18, 18), rnd(0, 12), rnd(-35, 7)], i * 3);
+    const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(sa, 3));
+    snow = new T.Points(sg, new T.PointsMaterial({ color: E.bit[0], size: E.bit[1], transparent: true, opacity: 0.9 }));
+    scene.add(snow);
+    drops = []; rings = []; works = [];
+  }
+
+  window.addSplashParticles = (x, y, n = 12) => {
+    if (!scene) return;
+    const p = ground(x / W, y / H);
+    for (let i = 0; i < n * 2; i++) {
+      const m = add(scene, new T.SphereGeometry(0.06, 5, 4), new T.MeshBasicMaterial({ color: 0xeaf6ff }), p.x, 0.1, p.z);
+      drops.push({ m, v: new T.Vector3(rnd(-1.8, 1.8), rnd(2, 5), rnd(-1.8, 1.8)) });
+    }
+  };
+  const drop = o => { scene.remove(o); o.geometry.dispose(); o.material.dispose(); };
+
+  function firework() {
+    const o = air(rnd(0.1, 0.9), rnd(0.02, 0.1), 90), n = 90, a = new Float32Array(n * 3), v = [];
+    for (let i = 0; i < n; i++) {
+      a.set([o.x, o.y, o.z], i * 3);
+      v.push(new T.Vector3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(3, 6)));
+    }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(a, 3));
+    const p = new T.Points(g, new T.PointsMaterial({ color: ['#ffd75e', '#ff7a8a', '#7fe7ff', '#b6ff9e'][Math.random() * 4 | 0], size: 0.7, transparent: true, fog: false }));
+    p.frustumCulled = false; scene.add(p); works.push({ p, v, life: 1 });
+  }
+
+  let held = 0, swallow = false;
+  const release = () => {
+    if (held && performance.now() - held > 350 && state.phase === 'casting') performCast();
+    held = 0; setTimeout(() => swallow = false, 50);
+  };
+  castBtn.addEventListener('pointerdown', () => {
+    if (state.phase === 'idle') { handleCastButton(); held = performance.now(); swallow = true; }
+  });
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
+  addEventListener('click', e => { if (swallow && e.target === castBtn) { swallow = false; e.stopPropagation(); } }, true);
+  addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && state.phase === 'idle') held = performance.now(); }, true);
+  addEventListener('keyup', e => { if (e.code === 'Space') release(); });
+  castBtn.style.touchAction = 'none';
+
+  window.drawRiver = (ts, dt) => {
+    const k = [W, H, state.spot.id].join();
+    if (k !== key) { key = k; build(); }
+    const t = ts / 1000, sp = state.spot.speed;
+
+    const wp = water.geometry.attributes.position;
+    for (let i = 0; i < wp.count; i++) {
+      const x = wp.getX(i), y = wp.getY(i);
+      wp.setZ(i, Math.sin(x * 1.7 + y * 0.9 + t * 2 * sp) * 0.05 + Math.sin(y * 2.6 + t * 4 * sp - x) * 0.035);
+    }
+    wp.needsUpdate = true; water.geometry.computeVertexNormals();
+
+    state.fishShadows.forEach((f, i) => {
+      f.phase += dt * 4;
+      const px = f.x, py = f.y;
+      if (f.chasing && state.phase === 'drifting') {
+        f.x += (state.flyPos.x - f.x) * dt * 1.1; f.y += (state.flyPos.y - f.y) * dt * 1.1;
+      } else {
+        f.x += Math.sin(t * 0.8 + f.phase * 0.1) * dt * 0.015; f.y += Math.cos(t * 0.6 + f.phase * 0.1) * dt * 0.008;
+      }
+      const m = fishes[i], p = ground(f.x, f.y), d = ground(px, py);
+      m.position.set(p.x, -0.4, p.z);
+      if (p.distanceTo(d) > 0.002) m.rotation.y = Math.atan2(d.x - p.x, d.z - p.z);
+      m.tail.rotation.z = Math.sin(f.phase * 2) * 0.5;
+    });
+
+    const ph = state.phase, f = ground(state.flyPos.x, state.flyPos.y);
+    const bend = ph === 'fighting' ? state.tension / 100 : 0;
+    const u = Math.max(0, Math.min(1, (state.castPower - 0.08) / 0.88)), casting = ph === 'casting';
+    if (ph === 'drifting' && prev === 'casting') { flight = 0; from = rope ? rope[rope.length - 1].clone() : f.clone(); state.ripples = []; }
+    prev = ph;
+    const base = air(0.6, 1.04, 4);
+    const tip = casting ? air(0.68 - u * 0.22, 0.6 + Math.abs(u - 0.5) * 0.14, 5.5) : air(0.52, 0.68 + bend * 0.07, 5.5);
+    const mid = base.clone().lerp(tip, 0.55); mid.y += 0.25 + bend * 0.5;
+    if (casting) mid.x += (0.5 - u) * 0.6;
+    rod.geometry.dispose();
+    rod.geometry = new T.TubeGeometry(new T.QuadraticBezierCurve3(base, mid, tip), 20, 0.04, 6);
+
+    let end = f.clone().setY(0.12 + Math.sin(t * 5) * 0.03);
+    if (casting) { // dal lancio indietro (a destra, alto) a quello in avanti
+      end = air(0.86, 0.3, 7).lerp(air(0.42, 0.34, 15), u);
+      end.y += Math.sin(u * Math.PI) * 1.6;
+    } else if (flight < 1) {
+      flight = Math.min(1, flight + dt / 0.7);
+      end = from.clone().lerp(end, flight); end.y += Math.sin(flight * Math.PI) * 2;
+      if (flight === 1) addRipple(state.flyPos.x * W, state.flyPos.y * H, 16, 0.9);
+    }
+    const ctl = tip.clone().lerp(end, 0.5);
+    ctl.y += ph === 'fighting' ? 0 : casting || flight < 1 ? 1.4 : -0.7;
+    const goal = new T.QuadraticBezierCurve3(tip, ctl, end).getPoints(30);
+    if (ph === 'idle') rope = null;
+    else if (!rope || ph === 'fighting') rope = goal;
+    else rope.forEach((p, i) => p.lerp(goal[i], i === 0 ? 1 : 1 - Math.exp(-dt * (32 - i * 0.8))));
+    line.visible = !!rope;
+    if (rope) {
+      line.geometry.dispose();
+      line.geometry = new T.TubeGeometry(new T.CatmullRomCurve3(rope), 48, 0.022, 4);
+      end = rope[rope.length - 1];
+    }
+    fly.visible = casting || ph === 'drifting' || ph === 'bite';
+    fly.position.copy(end);
+
+    fish3d.visible = ph === 'fighting';
+    if (fish3d.visible) {
+      const j = Math.sin(t * 2.6);
+      fish3d.position.set(f.x, j * 1.1 - 0.4, f.z);
+      fish3d.rotation.set(Math.cos(t * 2.6) * 0.8, 1.57, 0);
+      fish3d.tail.rotation.z = Math.sin(t * 20) * 0.6;
+      if (j > 0 && Math.random() < dt * 6) addRipple(state.flyPos.x * W, state.flyPos.y * H, 20, 0.8);
+    }
+
+    state.ripples = state.ripples.filter(r => r.alpha > 0.02);
+    for (const r of state.ripples) {
+      r.r += dt * 36; r.alpha -= dt * 0.55;
+      if (!r.m || r.m.parent !== scene) {
+        const p = ground(r.x / W, r.y / H);
+        r.m = add(scene, new T.RingGeometry(0.93, 1, 40), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false }), p.x, 0.11, p.z);
+        r.m.rotation.x = -Math.PI / 2; rings.push(r);
+      }
+      r.m.scale.setScalar(r.r / 35); r.m.material.opacity = Math.max(0, r.alpha);
+    }
+    rings = rings.filter(r => r.alpha > 0.02 || (drop(r.m), false));
+
+    drops = drops.filter(d => {
+      d.v.y -= 11 * dt; d.m.position.addScaledVector(d.v, dt);
+      return d.m.position.y > 0 || (drop(d.m), false);
+    });
+
+    for (const [pts, speed, top] of [[snow, env.bit[2], 12], [fall, 6, 6]]) {
+      if (!pts) continue;
+      const a = pts.geometry.attributes.position;
+      for (let i = 0; i < a.count; i++) { const y = a.getY(i) - speed * dt; a.setY(i, y < 0 ? top : y); }
+      a.needsUpdate = true;
+    }
+
+    nextWork -= dt;
+    if (nextWork <= 0) { firework(); nextWork = ph === 'caught' ? 0.25 : rnd(1.2, 3.5); }
+    works = works.filter(w => {
+      const a = w.p.geometry.attributes.position;
+      w.life -= dt * 0.55;
+      w.v.forEach((v, i) => { v.y -= 2.5 * dt; v.multiplyScalar(0.985); a.setXYZ(i, a.getX(i) + v.x * dt, a.getY(i) + v.y * dt, a.getZ(i) + v.z * dt); });
+      a.needsUpdate = true; w.p.material.opacity = Math.max(0, w.life);
+      return w.life > 0 || (drop(w.p), false);
+    });
+
+    R.render(scene, cam);
+  };
+})();
+</script>
+</body>
+</html>
